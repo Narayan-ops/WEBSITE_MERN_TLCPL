@@ -1,0 +1,22 @@
+name: Security and build checks
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v22
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm ci --prefix backend
+      - run: npm ci --prefix frontend
+      - run: npm audit --prefix backend --omit=dev
+      - run: npm audit --prefix frontend --omit=dev
+      - run: find backend/src -name '*.js' -print0 | xargs -0 -n1 node --check
+      - run: npm run build --prefix frontend
