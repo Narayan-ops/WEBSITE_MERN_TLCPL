@@ -31,3 +31,5 @@ Open **Our Journey** to add a dated event. Add a title, date, short description 
 - For images, use landscape photos where possible and keep files below 8 MB.
 - Open the public page on a phone after changing important content.
 - Never share the admin password or Cloudinary credentials.
+
+Lesson for testing going forward: if something looks missing/broken, try a hard refresh (Ctrl+Shift+R) 
