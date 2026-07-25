@@ -5,7 +5,7 @@ export default function AdminInquiries() {
   const [items, setItems] = useState([]);
   const [type, setType] = useState("");
 
-  const load = () => api.get(`/admin/inquiries${type ? `?type=${type}` : ""}`).then(setItems);
+  const load = () => api.get(`/admin/inquiries${type ? `?type=${type}` : ""}`).then((data) => setItems(data.inquiries));
   useEffect(() => { load(); }, [type]);
 
   async function updateStatus(id, status) {

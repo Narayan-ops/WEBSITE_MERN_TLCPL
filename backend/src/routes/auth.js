@@ -33,11 +33,44 @@ router.post(
 
     const matches = await bcrypt.compare(password || "", user.passwordHash);
     if (!matches) {
-      const previousFailures = Number.isInteger(user.failedLoginAttempts) ? user.failedLoginAttempts : 0;
-      const failures = (user.lockUntil && user.lockUntil <= new Date() ? 0 : previousFailures) + 1;
-      const update = { failedLoginAttempts: failures };
-      if (failures >= maxLoginFailures) update.lockUntil = new Date(Date.now() + lockDurationMs);
-      await User.findByIdAndUpdate(user._id, update);
+      await User.findByIdAndUpdate(
+        user._id,
+        [
+          {
+            $set: {
+              failedLoginAttempts: {
+                $cond: {
+                  if: {
+                    $and: [
+                      { $ne: ["$lockUntil", null] },
+                      { $lte: ["$lockUntil", new Date()] }
+                    ]
+                  },
+                  then: 0,
+                  else: { $ifNull: ["$failedLoginAttempts", 0] }
+                }
+              }
+            }
+          },
+          {
+            $set: {
+              failedLoginAttempts: { $add: ["$failedLoginAttempts", 1] }
+            }
+          },
+          {
+            $set: {
+              lockUntil: {
+                $cond: {
+                  if: { $gte: ["$failedLoginAttempts", maxLoginFailures] },
+                  then: new Date(Date.now() + lockDurationMs),
+                  else: "$lockUntil"
+                }
+              }
+            }
+          }
+        ],
+        { new: true }
+      );
       return res.status(401).json({ message: "Invalid credentials" });
     }
 

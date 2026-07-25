@@ -23,8 +23,17 @@ const productSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
-productSchema.pre("save", function setSlug(next) {
-  if (!this.slug || this.isModified("brandName")) this.slug = makeSlug(this.brandName);
+productSchema.pre("save", async function setSlug(next) {
+  if (!this.slug || this.isModified("brandName")) {
+    const newSlug = makeSlug(this.brandName);
+    const existing = await this.constructor.findOne({ slug: newSlug, _id: { $ne: this._id } });
+    if (existing) {
+      const error = new Error("A product with this slug already exists");
+      error.name = "ValidationError";
+      return next(error);
+    }
+    this.slug = newSlug;
+  }
   next();
 });
 

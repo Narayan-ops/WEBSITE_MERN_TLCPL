@@ -24,6 +24,17 @@ export function uploadBuffer(file, folder, resourceType = "auto") {
         else resolve(result.secure_url);
       }
     );
-    Readable.from(file.buffer).pipe(stream);
+
+    const readable = Readable.from(file.buffer);
+    
+    readable.on("error", (error) => {
+      reject(new Error(`Readable stream error: ${error.message}`));
+    });
+
+    stream.on("error", (error) => {
+      reject(new Error(`Upload stream error: ${error.message}`));
+    });
+
+    readable.pipe(stream);
   });
 }

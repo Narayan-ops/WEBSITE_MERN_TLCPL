@@ -6,7 +6,7 @@ const blank = { title: "", location: "", experience: "", description: "" };
 
 export default function AdminCareers() {
   const [jobs, setJobs] = useState([]); const [applications, setApplications] = useState([]); const [form, setForm] = useState(blank); const [editing, setEditing] = useState(null); const [message, setMessage] = useState("");
-  const load = () => { api.get("/admin/jobs").then(setJobs).catch((error) => setMessage(error.message)); api.get("/admin/applications").then(setApplications).catch((error) => setMessage(error.message)); };
+  const load = () => { api.get("/admin/jobs").then((data) => setJobs(data.jobs)).catch((error) => setMessage(error.message)); api.get("/admin/applications").then((data) => setApplications(data.applications)).catch((error) => setMessage(error.message)); };
   useEffect(() => { load(); }, []);
   async function submit(event) { event.preventDefault(); try { if (editing) await api.put(`/admin/jobs/${editing}`, form); else await api.post("/admin/jobs", form); setForm(blank); setEditing(null); setMessage("Job saved."); load(); } catch (error) { setMessage(error.message); } }
   async function closeJob(id, isOpen) { try { await api.put(`/admin/jobs/${id}`, { isOpen: !isOpen }); load(); } catch (error) { setMessage(error.message); } }

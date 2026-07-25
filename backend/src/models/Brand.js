@@ -10,8 +10,17 @@ const brandSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
-brandSchema.pre("save", function setSlug(next) {
-  if (!this.slug || this.isModified("name")) this.slug = makeSlug(this.name);
+brandSchema.pre("save", async function setSlug(next) {
+  if (!this.slug || this.isModified("name")) {
+    const newSlug = makeSlug(this.name);
+    const existing = await this.constructor.findOne({ slug: newSlug, _id: { $ne: this._id } });
+    if (existing) {
+      const error = new Error("A brand with this slug already exists");
+      error.name = "ValidationError";
+      return next(error);
+    }
+    this.slug = newSlug;
+  }
   next();
 });
 

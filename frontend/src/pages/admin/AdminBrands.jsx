@@ -5,7 +5,7 @@ import { api } from "../../api/client";
 const emptyBrand = { name: "", logoUrl: "" };
 export default function AdminBrands() {
   const [brands, setBrands] = useState([]); const [categories, setCategories] = useState([]); const [brand, setBrand] = useState(emptyBrand); const [categoryName, setCategoryName] = useState(""); const [editingBrand, setEditingBrand] = useState(null); const [editingCategory, setEditingCategory] = useState(null); const [message, setMessage] = useState("");
-  const load = () => { api.get("/admin/brands").then(setBrands); api.get("/admin/categories").then(setCategories); };
+  const load = () => { api.get("/admin/brands").then((data) => setBrands(data.brands)); api.get("/admin/categories").then((data) => setCategories(data.categories)); };
   useEffect(() => { load(); }, []);
   async function saveBrand(event) { event.preventDefault(); try { const data = new FormData(event.currentTarget); data.set("name", brand.name); data.set("logoUrl", brand.logoUrl); if (editingBrand) await api.put(`/admin/brands/${editingBrand}`, data); else await api.post("/admin/brands", data); setBrand(emptyBrand); setEditingBrand(null); event.currentTarget.reset(); setMessage("Brand saved."); load(); } catch (error) { setMessage(error.message); } }
   async function saveCategory(event) { event.preventDefault(); try { if (editingCategory) await api.put(`/admin/categories/${editingCategory}`, { name: categoryName }); else await api.post("/admin/categories", { name: categoryName }); setCategoryName(""); setEditingCategory(null); setMessage("Therapy area saved. It will appear on the home page automatically."); load(); } catch (error) { setMessage(error.message); } }

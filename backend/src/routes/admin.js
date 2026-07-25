@@ -3,6 +3,7 @@ import { body, param } from "express-validator";
 import { upload } from "../middleware/upload.js";
 import { validateUploadedFiles } from "../middleware/upload.js";
 import { requireAuth } from "../middleware/auth.js";
+import { requireRole } from "../middleware/role.js";
 import { requireCsrf } from "../middleware/csrf.js";
 import { uploadLimiter } from "../middleware/rateLimit.js";
 import { validate } from "../middleware/validate.js";
@@ -24,6 +25,7 @@ import { makeSlug } from "../utils/slug.js";
 
 const router = express.Router();
 router.use(requireAuth);
+router.use(requireRole(["admin", "marketing"]));
 router.use(requireCsrf);
 
 const id = () => param("id").isMongoId().withMessage("Invalid record ID");
@@ -50,7 +52,16 @@ router.get(
 );
 
 router.route("/categories")
-  .get(asyncHandler(async (req, res) => res.json(await Category.find().sort("name"))))
+  .get(asyncHandler(async (req, res) => {
+    const page = Math.max(1, parseInt(req.query.page) || 1);
+    const limit = Math.min(100, parseInt(req.query.limit) || 20);
+    const skip = (page - 1) * limit;
+    const [categories, total] = await Promise.all([
+      Category.find().sort("name").skip(skip).limit(limit),
+      Category.countDocuments()
+    ]);
+    res.json({ categories, total, page, limit, totalPages: Math.ceil(total / limit) });
+  }))
   .post([requiredText("name", 100)], validate, asyncHandler(async (req, res) => res.status(201).json(await Category.create(req.body))));
 
 router.delete("/categories/:id", id(), validate, asyncHandler(async (req, res) => {
@@ -65,7 +76,16 @@ router.put("/categories/:id", [id(), requiredText("name", 100)], validate, async
 }));
 
 router.route("/brands")
-  .get(asyncHandler(async (req, res) => res.json(await Brand.find().sort("name"))))
+  .get(asyncHandler(async (req, res) => {
+    const page = Math.max(1, parseInt(req.query.page) || 1);
+    const limit = Math.min(100, parseInt(req.query.limit) || 20);
+    const skip = (page - 1) * limit;
+    const [brands, total] = await Promise.all([
+      Brand.find().sort("name").skip(skip).limit(limit),
+      Brand.countDocuments()
+    ]);
+    res.json({ brands, total, page, limit, totalPages: Math.ceil(total / limit) });
+  }))
   .post(uploadLimiter, upload.single("logo"), validateUploadedFiles, [requiredText("name", 150), optionalHttpsUrl("logoUrl")], validate, asyncHandler(async (req, res) => {
     const logoUrl = req.file ? await uploadBuffer(req.file, "pharma/brands") : req.body.logoUrl;
     res.status(201).json(await Brand.create({ ...req.body, logoUrl }));
@@ -86,8 +106,14 @@ router.delete("/brands/:id", id(), validate, asyncHandler(async (req, res) => {
 
 router.route("/products")
   .get(asyncHandler(async (req, res) => {
-    const products = await Product.find().populate("category brand").sort("-createdAt");
-    res.json(products);
+    const page = Math.max(1, parseInt(req.query.page) || 1);
+    const limit = Math.min(100, parseInt(req.query.limit) || 20);
+    const skip = (page - 1) * limit;
+    const [products, total] = await Promise.all([
+      Product.find().populate("category brand").sort("-createdAt").skip(skip).limit(limit),
+      Product.countDocuments()
+    ]);
+    res.json({ products, total, page, limit, totalPages: Math.ceil(total / limit) });
   }))
   .post(uploadLimiter, upload.fields([{ name: "image", maxCount: 1 }, { name: "visualAidPdf", maxCount: 1 }]), validateUploadedFiles, [
     requiredText("brandName", 150), requiredText("genericName", 150), requiredText("composition", 500), requiredText("packSize", 100), requiredText("description", 5000),
@@ -116,7 +142,16 @@ router.patch("/products/:id/archive", id(), validate, asyncHandler(async (req, r
 }));
 
 router.route("/downloads")
-  .get(asyncHandler(async (req, res) => res.json(await Download.find().sort("-createdAt"))))
+  .get(asyncHandler(async (req, res) => {
+    const page = Math.max(1, parseInt(req.query.page) || 1);
+    const limit = Math.min(100, parseInt(req.query.limit) || 20);
+    const skip = (page - 1) * limit;
+    const [downloads, total] = await Promise.all([
+      Download.find().sort("-createdAt").skip(skip).limit(limit),
+      Download.countDocuments()
+    ]);
+    res.json({ downloads, total, page, limit, totalPages: Math.ceil(total / limit) });
+  }))
   .post(uploadLimiter, upload.single("file"), validateUploadedFiles, [requiredText("label", 150), body("type").isIn(["catalogue", "pricelist", "profile"]).withMessage("Invalid download type"), optionalHttpsUrl("fileUrl"), body().custom((value, { req }) => { if (req.file || value.fileUrl) return true; throw new Error("Upload a PDF or provide an HTTPS PDF URL"); })], validate, asyncHandler(async (req, res) => {
     const fileUrl = req.file ? await uploadBuffer(req.file, "pharma/downloads", "raw") : req.body.fileUrl;
     res.status(201).json(await Download.create({ ...req.body, fileUrl }));
@@ -133,7 +168,16 @@ router.delete("/downloads/:id", id(), validate, asyncHandler(async (req, res) =>
 }));
 
 router.route("/jobs")
-  .get(asyncHandler(async (req, res) => res.json(await Job.find().sort("-createdAt"))))
+  .get(asyncHandler(async (req, res) => {
+    const page = Math.max(1, parseInt(req.query.page) || 1);
+    const limit = Math.min(100, parseInt(req.query.limit) || 20);
+    const skip = (page - 1) * limit;
+    const [jobs, total] = await Promise.all([
+      Job.find().sort("-createdAt").skip(skip).limit(limit),
+      Job.countDocuments()
+    ]);
+    res.json({ jobs, total, page, limit, totalPages: Math.ceil(total / limit) });
+  }))
   .post([requiredText("title", 150), requiredText("location", 150), requiredText("experience", 150), requiredText("description", 5000)], validate, asyncHandler(async (req, res) => res.status(201).json(await Job.create(req.body))));
 
 router.put("/jobs/:id", [
@@ -159,7 +203,14 @@ router.delete("/jobs/:id", id(), validate, asyncHandler(async (req, res) => {
 }));
 
 router.get("/applications", asyncHandler(async (req, res) => {
-  res.json(await Application.find().populate("job").sort("-appliedAt"));
+  const page = Math.max(1, parseInt(req.query.page) || 1);
+  const limit = Math.min(100, parseInt(req.query.limit) || 20);
+  const skip = (page - 1) * limit;
+  const [applications, total] = await Promise.all([
+    Application.find().populate("job").sort("-appliedAt").skip(skip).limit(limit),
+    Application.countDocuments()
+  ]);
+  res.json({ applications, total, page, limit, totalPages: Math.ceil(total / limit) });
 }));
 
 router.patch("/applications/:id/status", [id(), body("status").isIn(["new", "reviewed", "closed"]).withMessage("Invalid application status")], validate, asyncHandler(async (req, res) => {
@@ -168,7 +219,14 @@ router.patch("/applications/:id/status", [id(), body("status").isIn(["new", "rev
 
 router.get("/inquiries", asyncHandler(async (req, res) => {
   const filter = req.query.type ? { type: req.query.type } : {};
-  res.json(await ContactQuery.find(filter).sort("-createdAt"));
+  const page = Math.max(1, parseInt(req.query.page) || 1);
+  const limit = Math.min(100, parseInt(req.query.limit) || 20);
+  const skip = (page - 1) * limit;
+  const [inquiries, total] = await Promise.all([
+    ContactQuery.find(filter).sort("-createdAt").skip(skip).limit(limit),
+    ContactQuery.countDocuments(filter)
+  ]);
+  res.json({ inquiries, total, page, limit, totalPages: Math.ceil(total / limit) });
 }));
 
 router.patch("/inquiries/:id/status", [id(), body("status").isIn(["new", "followed_up", "closed"]).withMessage("Invalid inquiry status")], validate, asyncHandler(async (req, res) => {
@@ -189,7 +247,16 @@ router.put("/home-page", uploadLimiter, upload.single("heroImage"), validateUplo
 }));
 
 router.route("/about-sections")
-  .get(asyncHandler(async (req, res) => res.json(await AboutSection.find().sort("order"))))
+  .get(asyncHandler(async (req, res) => {
+    const page = Math.max(1, parseInt(req.query.page) || 1);
+    const limit = Math.min(100, parseInt(req.query.limit) || 20);
+    const skip = (page - 1) * limit;
+    const [sections, total] = await Promise.all([
+      AboutSection.find().sort("order").skip(skip).limit(limit),
+      AboutSection.countDocuments()
+    ]);
+    res.json({ sections, total, page, limit, totalPages: Math.ceil(total / limit) });
+  }))
   .post(uploadLimiter, upload.single("image"), validateUploadedFiles, [
     body("kind").isIn(["story", "vision", "mission", "credibility", "director", "custom"]).withMessage("Invalid section type"), requiredText("heading", 250), requiredText("body", 5000),
     body("order").optional().isInt({ min: 0, max: 10000 }).withMessage("Invalid display order"), optionalHttpsUrl("imageUrl")
@@ -222,7 +289,16 @@ function journeyImageUrls(req, existing = {}) {
 }
 
 router.route("/journey")
-  .get(asyncHandler(async (req, res) => res.json(await JourneyMilestone.find().sort({ date: 1, order: 1 }))))
+  .get(asyncHandler(async (req, res) => {
+    const page = Math.max(1, parseInt(req.query.page) || 1);
+    const limit = Math.min(100, parseInt(req.query.limit) || 20);
+    const skip = (page - 1) * limit;
+    const [milestones, total] = await Promise.all([
+      JourneyMilestone.find().sort({ date: 1, order: 1 }).skip(skip).limit(limit),
+      JourneyMilestone.countDocuments()
+    ]);
+    res.json({ milestones, total, page, limit, totalPages: Math.ceil(total / limit) });
+  }))
   .post(uploadLimiter, upload.array("images", 10), validateUploadedFiles, [
     body("date").isISO8601().toDate().withMessage("A valid date is required"), requiredText("title", 250), requiredText("description", 5000),
     body("order").optional().isInt({ min: 0, max: 10000 }).withMessage("Invalid display order"), imageUrlList
@@ -246,7 +322,14 @@ router.route("/journey/:id")
   }));
 
 router.get("/page-content", asyncHandler(async (req, res) => {
-  res.json(await PageContent.find().sort("key"));
+  const page = Math.max(1, parseInt(req.query.page) || 1);
+  const limit = Math.min(100, parseInt(req.query.limit) || 20);
+  const skip = (page - 1) * limit;
+  const [contents, total] = await Promise.all([
+    PageContent.find().sort("key").skip(skip).limit(limit),
+    PageContent.countDocuments()
+  ]);
+  res.json({ contents, total, page, limit, totalPages: Math.ceil(total / limit) });
 }));
 
 router.put("/page-content/:key", [param("key").isIn(["site", "home", "about", "products", "brands", "journey", "downloads", "careers", "contact"]).withMessage("Invalid page-content key"), body("content").isObject().withMessage("Content must be an object")], validate, asyncHandler(async (req, res) => {

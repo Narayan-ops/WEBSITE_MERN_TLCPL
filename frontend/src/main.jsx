@@ -1,6 +1,7 @@
 import React from "react";
 import ReactDOM from "react-dom/client";
 import { BrowserRouter, Route, Routes } from "react-router";
+import { ErrorBoundary } from "./components/ErrorBoundary.jsx";
 import "./styles.css";
 import AppLayout from "./components/AppLayout.jsx";
 import Home from "./pages/Home.jsx";
@@ -27,33 +28,35 @@ import AdminPageContent from "./pages/admin/AdminPageContent.jsx";
 
 ReactDOM.createRoot(document.getElementById("root")).render(
   <React.StrictMode>
-    <BrowserRouter>
-      <Routes>
-        <Route element={<AppLayout />}>
-          <Route path="/" element={<Home />} />
-          <Route path="/about" element={<About />} />
-          <Route path="/products" element={<Products />} />
-          <Route path="/products/:slug" element={<ProductDetail />} />
-          <Route path="/brands" element={<Brands />} />
-          <Route path="/brands/:slug" element={<BrandProducts />} />
-          <Route path="/downloads" element={<Downloads />} />
-          <Route path="/careers" element={<Careers />} />
-          <Route path="/contact" element={<Contact />} />
-          <Route path="/journey" element={<Journey />} />
-        </Route>
-        <Route path="/admin/login" element={<Login />} />
-        <Route path="/admin" element={<AdminLayout />}>
-          <Route index element={<Dashboard />} />
-          <Route path="products" element={<AdminProducts />} />
-          <Route path="brands" element={<AdminBrands />} />
-          <Route path="downloads" element={<AdminDownloads />} />
-          <Route path="careers" element={<AdminCareers />} />
-          <Route path="inquiries" element={<AdminInquiries />} />
-          <Route path="settings" element={<AdminSettings />} />
-          <Route path="journey" element={<AdminJourney />} />
-          <Route path="content" element={<AdminPageContent />} />
-        </Route>
-      </Routes>
-    </BrowserRouter>
+    <ErrorBoundary>
+      <BrowserRouter>
+        <Routes>
+          <Route element={<AppLayout />}>
+            <Route path="/" element={<Home />} />
+            <Route path="/about" element={<About />} />
+            <Route path="/products" element={<Products />} />
+            <Route path="/products/:slug" element={<ProductDetail />} />
+            <Route path="/brands" element={<Brands />} />
+            <Route path="/brands/:slug" element={<BrandProducts />} />
+            <Route path="/downloads" element={<Downloads />} />
+            <Route path="/careers" element={<Careers />} />
+            <Route path="/contact" element={<Contact />} />
+            <Route path="/journey" element={<Journey />} />
+          </Route>
+          <Route path="/admin/login" element={<Login />} />
+          <Route path="/admin" element={<AdminLayout />}>
+            <Route index element={<Dashboard />} />
+            <Route path="products" element={<AdminProducts />} />
+            <Route path="brands" element={<AdminBrands />} />
+            <Route path="downloads" element={<AdminDownloads />} />
+            <Route path="careers" element={<AdminCareers />} />
+            <Route path="inquiries" element={<AdminInquiries />} />
+            <Route path="settings" element={<AdminSettings />} />
+            <Route path="journey" element={<AdminJourney />} />
+            <Route path="content" element={<AdminPageContent />} />
+          </Route>
+        </Routes>
+      </BrowserRouter>
+    </ErrorBoundary>
   </React.StrictMode>
 );

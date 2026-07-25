@@ -22,7 +22,8 @@ async function request(path, options = {}) {
 
   if (!res.ok) {
     const error = await res.json().catch(() => ({ message: "Request failed" }));
-    throw new Error(error.message || "Request failed");
+    const errorWithStatus = { ...error, status: res.status };
+    throw errorWithStatus;
   }
 
   return res.status === 204 ? null : res.json();

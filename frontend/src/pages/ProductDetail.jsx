@@ -11,7 +11,7 @@ export default function ProductDetail() {
 
   useEffect(() => {
     setLoading(true); setNotFound(false); setProduct(null);
-    api.get(`/public/products/${slug}`).then(setProduct).catch((error) => { if (error.message === "Product not found") setNotFound(true); }).finally(() => setLoading(false));
+    api.get(`/public/products/${slug}`).then(setProduct).catch((error) => { if (error.status === 404) setNotFound(true); }).finally(() => setLoading(false));
   }, [slug]);
 
   if (loading) return <div className="container-shell py-12">Loading product...</div>;

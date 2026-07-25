@@ -54,9 +54,26 @@ router.get("/page-content/:key", asyncHandler(async (req, res) => {
 
 router.get("/products", asyncHandler(async (req, res) => {
   const filter = { isActive: true };
-  if (req.query.category) filter.category = req.query.category;
-  if (req.query.brand) filter.brand = req.query.brand;
-  res.json(await Product.find(filter).populate("category brand").sort("brandName"));
+  if (req.query.category) {
+    if (!/^[0-9a-f]{24}$/i.test(req.query.category)) {
+      return res.status(400).json({ message: "Invalid category ID format" });
+    }
+    filter.category = req.query.category;
+  }
+  if (req.query.brand) {
+    if (!/^[0-9a-f]{24}$/i.test(req.query.brand)) {
+      return res.status(400).json({ message: "Invalid brand ID format" });
+    }
+    filter.brand = req.query.brand;
+  }
+  const page = Math.max(1, parseInt(req.query.page) || 1);
+  const limit = Math.min(100, parseInt(req.query.limit) || 20);
+  const skip = (page - 1) * limit;
+  const [products, total] = await Promise.all([
+    Product.find(filter).populate("category brand").sort("brandName").skip(skip).limit(limit),
+    Product.countDocuments(filter)
+  ]);
+  res.json({ products, total, page, limit, totalPages: Math.ceil(total / limit) });
 }));
 
 router.get("/products/:slug", asyncHandler(async (req, res) => {
@@ -70,10 +87,26 @@ router.get("/brands", asyncHandler(async (req, res) => {
 }));
 
 router.get("/brands/:slug/products", asyncHandler(async (req, res) => {
-  const brand = await Brand.findOne({ slug: req.params.slug });
-  if (!brand) return res.status(404).json({ message: "Brand not found" });
-  const products = await Product.find({ brand: brand._id, isActive: true }).populate("category brand").sort("brandName");
-  res.json({ brand, products });
+  const result = await Brand.aggregate([
+    { $match: { slug: req.params.slug } },
+    {
+      $lookup: {
+        from: "products",
+        let: { brandId: "$_id" },
+        pipeline: [
+          { $match: { $expr: { $eq: ["$brand", "$$brandId"] }, isActive: true } },
+          { $lookup: { from: "categories", localField: "category", foreignField: "_id", as: "category" } },
+          { $lookup: { from: "brands", localField: "brand", foreignField: "_id", as: "brand" } },
+          { $unwind: { path: "$category", preserveNullAndEmptyArrays: true } },
+          { $unwind: { path: "$brand", preserveNullAndEmptyArrays: true } },
+          { $sort: { brandName: 1 } }
+        ],
+        as: "products"
+      }
+    }
+  ]);
+  if (!result.length) return res.status(404).json({ message: "Brand not found" });
+  res.json({ brand: result[0], products: result[0].products });
 }));
 
 router.get("/downloads", asyncHandler(async (req, res) => {

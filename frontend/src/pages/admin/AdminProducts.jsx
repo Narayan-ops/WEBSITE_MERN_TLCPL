@@ -11,12 +11,12 @@ export default function AdminProducts() {
   const [editing, setEditing] = useState(null);
   const [message, setMessage] = useState("");
 
-  const load = () => api.get("/admin/products").then(setProducts);
+  const load = () => api.get("/admin/products").then((data) => setProducts(data.products));
 
   useEffect(() => {
     load();
-    api.get("/admin/categories").then((categories) => setMeta((m) => ({ ...m, categories })));
-    api.get("/admin/brands").then((brands) => setMeta((m) => ({ ...m, brands })));
+    api.get("/admin/categories").then((data) => setMeta((m) => ({ ...m, categories: data.categories })));
+    api.get("/admin/brands").then((data) => setMeta((m) => ({ ...m, brands: data.brands })));
   }, []);
 
   async function submit(event) {

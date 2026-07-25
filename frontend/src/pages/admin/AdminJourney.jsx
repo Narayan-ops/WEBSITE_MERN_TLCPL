@@ -7,7 +7,7 @@ function urlsFor(item) { return item.imageUrls?.length ? item.imageUrls : item.i
 
 export default function AdminJourney() {
   const [items, setItems] = useState([]); const [form, setForm] = useState(blank); const [editing, setEditing] = useState(null); const [notice, setNotice] = useState("");
-  const load = () => api.get("/admin/journey").then(setItems); useEffect(() => { load(); }, []);
+  const load = () => api.get("/admin/journey").then((data) => setItems(data.milestones)); useEffect(() => { load(); }, []);
   function change(key, value) { setForm({ ...form, [key]: value }); }
   function startEdit(item) { setEditing(item._id); setForm({ date: item.date?.slice(0, 10), title: item.title, description: item.description, imageUrls: urlsFor(item).join("\n"), order: item.order || 0 }); window.scrollTo({ top: 0, behavior: "smooth" }); }
   function cancel() { setEditing(null); setForm(blank); }
