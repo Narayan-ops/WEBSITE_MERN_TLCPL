@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "react-router";
 import { ArrowRight, BadgeCheck, Baby, Building2, HeartPulse, Leaf, MessageCircle, ScanHeart, ShieldCheck, Sparkles } from "lucide-react";
 import { api } from "../api/client";
 import ProductCard from "../components/ProductCard";

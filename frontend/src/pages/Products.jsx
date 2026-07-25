@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Filter, Search } from "lucide-react";
-import { useSearchParams } from "react-router-dom";
+import { useSearchParams } from "react-router";
 import { api } from "../api/client";
 import ProductCard from "../components/ProductCard";
 import { draftContent } from "../data/draftContent";

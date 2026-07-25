@@ -1,5 +1,5 @@
 import { ArrowUpRight, Package } from "lucide-react";
-import { Link } from "react-router-dom";
+import { Link } from "react-router";
 
 export default function ProductCard({ product }) {
   return <Link to={`/products/${product.slug}`} className="group card block overflow-hidden transition duration-200 hover:-translate-y-1 hover:border-[#b8d9cd] hover:shadow-lg">

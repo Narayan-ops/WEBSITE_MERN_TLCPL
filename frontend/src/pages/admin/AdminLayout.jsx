@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { NavLink, Outlet, useNavigate } from "react-router-dom";
+import { NavLink, Outlet, useNavigate } from "react-router";
 import { Boxes, Briefcase, Download, FileText, History, Home, Inbox, LayoutDashboard, LogOut, Settings, Tags } from "lucide-react";
 import { api } from "../../api/client";
 

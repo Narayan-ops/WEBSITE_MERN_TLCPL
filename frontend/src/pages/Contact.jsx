@@ -1,4 +1,4 @@
-import { useOutletContext } from "react-router-dom";
+import { useOutletContext } from "react-router";
 import { Building2, Mail, MapPin, MessageCircle, Phone } from "lucide-react";
 import InquiryForm from "../components/InquiryForm";
 import { usePageContent } from "../hooks/usePageContent";
