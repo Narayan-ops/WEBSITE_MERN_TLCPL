@@ -17,7 +17,16 @@ const lockDurationMs = 15 * 60 * 1000;
 router.post(
   "/login",
   loginLimiter,
-  [body("email").isEmail().normalizeEmail({ gmail_remove_dots: false }).withMessage("A valid email is required"), body("password").isString().isLength({ min: 8, max: 128 }).withMessage("A valid password is required")],
+  [
+    body("email")
+      .isEmail()
+      .normalizeEmail({ gmail_remove_dots: false })
+      .withMessage("A valid email is required"),
+    body("password")
+      .isString()
+      .isLength({ min: 8, max: 128 })
+      .withMessage("A valid password is required")
+  ],
   validate,
   asyncHandler(async (req, res) => {
     const { email, password } = req.body;
@@ -41,10 +50,7 @@ router.post(
               failedLoginAttempts: {
                 $cond: {
                   if: {
-                    $and: [
-                      { $ne: ["$lockUntil", null] },
-                      { $lte: ["$lockUntil", new Date()] }
-                    ]
+                    $and: [{ $ne: ["$lockUntil", null] }, { $lte: ["$lockUntil", new Date()] }]
                   },
                   then: 0,
                   else: { $ifNull: ["$failedLoginAttempts", 0] }
@@ -75,7 +81,10 @@ router.post(
     }
 
     await User.findByIdAndUpdate(user._id, { failedLoginAttempts: 0, lockUntil: null });
-    const token = jwt.sign({ id: user._id }, process.env.JWT_SECRET, { algorithm: "HS256", expiresIn: "1d" });
+    const token = jwt.sign({ id: user._id }, process.env.JWT_SECRET, {
+      algorithm: "HS256",
+      expiresIn: "1d"
+    });
     const isProduction = process.env.NODE_ENV === "production";
     res.cookie("token", token, {
       httpOnly: true,
@@ -90,7 +99,11 @@ router.post(
 
 router.post("/logout", (req, res) => {
   const isProduction = process.env.NODE_ENV === "production";
-  res.clearCookie("token", { httpOnly: true, sameSite: isProduction ? "none" : "lax", secure: isProduction });
+  res.clearCookie("token", {
+    httpOnly: true,
+    sameSite: isProduction ? "none" : "lax",
+    secure: isProduction
+  });
   res.json({ message: "Logged out" });
 });
 

@@ -30,12 +30,22 @@ await User.updateOne(
 const categoryNames = ["Cardiology", "Gastro", "Pediatric", "Dermatology", "Antibiotic"];
 const categories = {};
 for (const name of categoryNames) {
-  categories[name] = await Category.findOneAndUpdate({ name }, { $setOnInsert: { name, slug: makeSlug(name) } }, { upsert: true, new: true });
+  categories[name] = await Category.findOneAndUpdate(
+    { name },
+    { $setOnInsert: { name, slug: makeSlug(name) } },
+    { upsert: true, new: true }
+  );
 }
 
 const brand = await Brand.findOneAndUpdate(
   { name: "Tuntunji Life Care Pvt. Ltd." },
-  { $setOnInsert: { name: "Tuntunji Life Care Pvt. Ltd.", logoUrl: "", slug: makeSlug("Tuntunji Life Care Pvt. Ltd.") } },
+  {
+    $setOnInsert: {
+      name: "Tuntunji Life Care Pvt. Ltd.",
+      logoUrl: "",
+      slug: makeSlug("Tuntunji Life Care Pvt. Ltd.")
+    }
+  },
   { upsert: true, new: true }
 );
 
@@ -69,10 +79,46 @@ for (const name of sampleBrands) {
 }
 
 const sampleProducts = [
-  { brandName: "Sample Cardio Tablet", genericName: "Generic cardiovascular formulation", composition: "Sample composition", category: "Cardiology", brand: "Apex Therapeutics", dosageForm: "Tablet", packSize: "10 x 10", description: "Sample catalog entry for development testing." },
-  { brandName: "Sample Gastro Syrup", genericName: "Generic gastrointestinal formulation", composition: "Sample composition", category: "Gastro", brand: "Wellcare Formulations", dosageForm: "Syrup", packSize: "100 ml", description: "Sample catalog entry for development testing." },
-  { brandName: "Sample Pediatric Sachet", genericName: "Generic pediatric formulation", composition: "Sample composition", category: "Pediatric", brand: "Nova Health Labs", dosageForm: "Sachet", packSize: "20 sachets", description: "Sample catalog entry for development testing." },
-  { brandName: "Sample Dermatology Ointment", genericName: "Generic topical formulation", composition: "Sample composition", category: "Dermatology", brand: "Wellcare Formulations", dosageForm: "Ointment", packSize: "20 g", description: "Sample catalog entry for development testing." }
+  {
+    brandName: "Sample Cardio Tablet",
+    genericName: "Generic cardiovascular formulation",
+    composition: "Sample composition",
+    category: "Cardiology",
+    brand: "Apex Therapeutics",
+    dosageForm: "Tablet",
+    packSize: "10 x 10",
+    description: "Sample catalog entry for development testing."
+  },
+  {
+    brandName: "Sample Gastro Syrup",
+    genericName: "Generic gastrointestinal formulation",
+    composition: "Sample composition",
+    category: "Gastro",
+    brand: "Wellcare Formulations",
+    dosageForm: "Syrup",
+    packSize: "100 ml",
+    description: "Sample catalog entry for development testing."
+  },
+  {
+    brandName: "Sample Pediatric Sachet",
+    genericName: "Generic pediatric formulation",
+    composition: "Sample composition",
+    category: "Pediatric",
+    brand: "Nova Health Labs",
+    dosageForm: "Sachet",
+    packSize: "20 sachets",
+    description: "Sample catalog entry for development testing."
+  },
+  {
+    brandName: "Sample Dermatology Ointment",
+    genericName: "Generic topical formulation",
+    composition: "Sample composition",
+    category: "Dermatology",
+    brand: "Wellcare Formulations",
+    dosageForm: "Ointment",
+    packSize: "20 g",
+    description: "Sample catalog entry for development testing."
+  }
 ];
 for (const product of sampleProducts) {
   await Product.updateOne(
@@ -108,28 +154,69 @@ await HomePage.updateOne(
   {
     $setOnInsert: {
       heroHeading: "Reliable pharma distribution for growing healthcare networks",
-      heroSubtext: "Clear product information, responsive WhatsApp support, and a focused portfolio for doctors, chemists, and stockists.",
-      companyIntro: "We support healthcare partners with quality medicines, transparent communication, and dependable distribution practices.",
+      heroSubtext:
+        "Clear product information, responsive WhatsApp support, and a focused portfolio for doctors, chemists, and stockists.",
+      companyIntro:
+        "We support healthcare partners with quality medicines, transparent communication, and dependable distribution practices.",
       featuredCategories: Object.values(categories).map((item) => item._id)
     }
   },
   { upsert: true }
 );
 
-if (await AboutSection.countDocuments() === 0) {
+if ((await AboutSection.countDocuments()) === 0) {
   await AboutSection.insertMany([
-    { kind: "story", heading: "Company Story", body: "Built to serve doctors, chemists, and stockists with dependable product availability and professional support.", order: 1 },
-    { kind: "vision", heading: "Vision", body: "To become a trusted distribution partner known for quality, consistency, and long-term relationships.", order: 2 },
-    { kind: "mission", heading: "Mission", body: "To make essential formulations accessible through ethical business practices and responsive service.", order: 3 },
-    { kind: "credibility", heading: "Drug License & GST", body: "Drug License and GST details are maintained transparently for business verification.", order: 4 },
-    { kind: "director", heading: "Message from the Director", body: "Our promise is simple: quality products, honest communication, and a practical commitment to every partner we serve.", directorName: "Mr. [Name]", directorDesignation: "Founder & Director", order: 5 }
+    {
+      kind: "story",
+      heading: "Company Story",
+      body: "Built to serve doctors, chemists, and stockists with dependable product availability and professional support.",
+      order: 1
+    },
+    {
+      kind: "vision",
+      heading: "Vision",
+      body: "To become a trusted distribution partner known for quality, consistency, and long-term relationships.",
+      order: 2
+    },
+    {
+      kind: "mission",
+      heading: "Mission",
+      body: "To make essential formulations accessible through ethical business practices and responsive service.",
+      order: 3
+    },
+    {
+      kind: "credibility",
+      heading: "Drug License & GST",
+      body: "Drug License and GST details are maintained transparently for business verification.",
+      order: 4
+    },
+    {
+      kind: "director",
+      heading: "Message from the Director",
+      body: "Our promise is simple: quality products, honest communication, and a practical commitment to every partner we serve.",
+      directorName: "Mr. [Name]",
+      directorDesignation: "Founder & Director",
+      order: 5
+    }
   ]);
 }
 
-if (await JourneyMilestone.countDocuments() === 0) {
+if ((await JourneyMilestone.countDocuments()) === 0) {
   await JourneyMilestone.insertMany([
-    { date: "2021-03-01", title: "The first step", description: "The beginning of our commitment to better serve healthcare partners.", imageUrl: "", order: 1 },
-    { date: "2022-09-01", title: "Growing our portfolio", description: "A wider range for the therapy areas our partners rely on.", imageUrl: "", order: 2 }
+    {
+      date: "2021-03-01",
+      title: "The first step",
+      description: "The beginning of our commitment to better serve healthcare partners.",
+      imageUrl: "",
+      order: 1
+    },
+    {
+      date: "2022-09-01",
+      title: "Growing our portfolio",
+      description: "A wider range for the therapy areas our partners rely on.",
+      imageUrl: "",
+      order: 2
+    }
   ]);
 }
 

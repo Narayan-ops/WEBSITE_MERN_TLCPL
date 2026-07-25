@@ -6,7 +6,10 @@ export default function Dashboard() {
   const [data, setData] = useState({ todayInquiries: 0, pendingApplications: 0 });
 
   useEffect(() => {
-    api.get("/admin/dashboard").then(setData).catch(() => {});
+    api
+      .get("/admin/dashboard")
+      .then(setData)
+      .catch(() => {});
   }, []);
 
   return (

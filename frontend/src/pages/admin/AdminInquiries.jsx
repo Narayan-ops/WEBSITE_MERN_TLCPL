@@ -5,8 +5,13 @@ export default function AdminInquiries() {
   const [items, setItems] = useState([]);
   const [type, setType] = useState("");
 
-  const load = () => api.get(`/admin/inquiries${type ? `?type=${type}` : ""}`).then((data) => setItems(data.inquiries));
-  useEffect(() => { load(); }, [type]);
+  const load = () =>
+    api
+      .get(`/admin/inquiries${type ? `?type=${type}` : ""}`)
+      .then((data) => setItems(data.inquiries));
+  useEffect(() => {
+    load();
+  }, [type]);
 
   async function updateStatus(id, status) {
     await api.patch(`/admin/inquiries/${id}/status`, { status });
@@ -26,7 +31,16 @@ export default function AdminInquiries() {
       </div>
       <div className="card mt-6 overflow-x-auto">
         <table className="w-full text-left text-sm">
-          <thead className="bg-slate-50"><tr><th className="p-3">Date</th><th>Name</th><th>Type</th><th>Phone</th><th>Status</th><th>Details</th></tr></thead>
+          <thead className="bg-slate-50">
+            <tr>
+              <th className="p-3">Date</th>
+              <th>Name</th>
+              <th>Type</th>
+              <th>Phone</th>
+              <th>Status</th>
+              <th>Details</th>
+            </tr>
+          </thead>
           <tbody>
             {items.map((item) => (
               <tr key={item._id} className="border-t align-top">
@@ -35,13 +49,21 @@ export default function AdminInquiries() {
                 <td className="capitalize">{item.type}</td>
                 <td>{item.phone}</td>
                 <td>
-                  <select className="field min-w-36" value={item.status} onChange={(e) => updateStatus(item._id, e.target.value)}>
+                  <select
+                    className="field min-w-36"
+                    value={item.status}
+                    onChange={(e) => updateStatus(item._id, e.target.value)}
+                  >
                     <option value="new">New</option>
                     <option value="followed_up">Followed Up</option>
                     <option value="closed">Closed</option>
                   </select>
                 </td>
-                <td className="max-w-sm text-slate-600">{item.company || item.hospital || item.email}<br />{item.message}</td>
+                <td className="max-w-sm text-slate-600">
+                  {item.company || item.hospital || item.email}
+                  <br />
+                  {item.message}
+                </td>
               </tr>
             ))}
           </tbody>

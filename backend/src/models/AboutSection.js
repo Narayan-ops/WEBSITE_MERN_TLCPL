@@ -2,7 +2,11 @@ import mongoose from "mongoose";
 
 const aboutSectionSchema = new mongoose.Schema(
   {
-    kind: { type: String, enum: ["story", "vision", "mission", "credibility", "director", "custom"], default: "custom" },
+    kind: {
+      type: String,
+      enum: ["story", "vision", "mission", "credibility", "director", "custom"],
+      default: "custom"
+    },
     heading: { type: String, required: true, trim: true },
     body: { type: String, required: true, trim: true },
     imageUrl: { type: String, trim: true },

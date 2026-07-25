@@ -26,7 +26,7 @@ export function uploadBuffer(file, folder, resourceType = "auto") {
     );
 
     const readable = Readable.from(file.buffer);
-    
+
     readable.on("error", (error) => {
       reject(new Error(`Readable stream error: ${error.message}`));
     });

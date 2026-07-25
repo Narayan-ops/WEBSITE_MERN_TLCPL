@@ -2,7 +2,12 @@ import crypto from "crypto";
 
 function cookieOptions() {
   const isProduction = process.env.NODE_ENV === "production";
-  return { httpOnly: true, sameSite: isProduction ? "none" : "lax", secure: isProduction, maxAge: 7 * 24 * 60 * 60 * 1000 };
+  return {
+    httpOnly: true,
+    sameSite: isProduction ? "none" : "lax",
+    secure: isProduction,
+    maxAge: 7 * 24 * 60 * 60 * 1000
+  };
 }
 
 export function issueCsrfToken(req, res) {

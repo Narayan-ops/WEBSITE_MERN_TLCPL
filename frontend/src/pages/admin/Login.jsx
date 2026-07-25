@@ -25,12 +25,25 @@ export default function Login() {
         <h1 className="text-2xl font-bold">Admin Login</h1>
         <input className="field" name="email" type="email" placeholder="Email" required />
         <div className="relative">
-          <input className="field pr-12" name="password" type={showPassword ? "text" : "password"} placeholder="Password" required />
-          <button className="absolute inset-y-0 right-0 px-3 text-slate-500 hover:text-ink" type="button" onClick={() => setShowPassword((value) => !value)} aria-label={showPassword ? "Hide password" : "Show password"}>
+          <input
+            className="field pr-12"
+            name="password"
+            type={showPassword ? "text" : "password"}
+            placeholder="Password"
+            required
+          />
+          <button
+            className="absolute inset-y-0 right-0 px-3 text-slate-500 hover:text-ink"
+            type="button"
+            onClick={() => setShowPassword((value) => !value)}
+            aria-label={showPassword ? "Hide password" : "Show password"}
+          >
             {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
           </button>
         </div>
-        <button className="btn-primary w-full" type="submit">Login</button>
+        <button className="btn-primary w-full" type="submit">
+          Login
+        </button>
         {error && <p className="text-sm text-red-600">{error}</p>}
       </form>
     </div>
