@@ -7,7 +7,7 @@ const blankSection = { kind: "custom", heading: "", body: "", imageUrl: "", orde
 
 export default function AdminSettings() {
   const [form, setForm] = useState({}); const [home, setHome] = useState({}); const [sections, setSections] = useState([]); const [sectionForm, setSectionForm] = useState(blankSection); const [editing, setEditing] = useState(null); const [notice, setNotice] = useState("");
-  const loadSections = () => api.get("/admin/about-sections").then(setSections);
+  const loadSections = () => api.get("/admin/about-sections").then((data) => setSections(data.sections));
   useEffect(() => { api.get("/admin/settings").then(setForm).catch(() => {}); api.get("/admin/home-page").then(setHome).catch(() => {}); loadSections(); }, []);
   async function saveSettings(event) { event.preventDefault(); try { const data = new FormData(event.currentTarget); fields.forEach(([key]) => data.set(key, form[key] || "")); await api.put("/admin/settings", data); setNotice("Site details saved."); } catch (error) { setNotice(error.message); } }
   async function saveHome(event) { event.preventDefault(); try { const data = new FormData(event.currentTarget); ["heroHeading", "heroSubtext", "heroImageUrl", "companyIntro"].forEach((key) => data.set(key, home[key] || "")); await api.put("/admin/home-page", data); setNotice("Home page saved."); } catch (error) { setNotice(error.message); } }
